@@ -24,13 +24,14 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
     shape: { top: number; right: number; bottom: number; left: number };
   }[]>([]);
 
+  const boardStartY = 20; // Aligned near the top of the container
+  const trayStartY = boardStartY + puzzleSize + 40; 
+
   useEffect(() => {
     const shapes = generatePieceShapes(gridSize);
     const arr = Array.from({ length: gridSize * gridSize }, (_, i) => i);
     arr.sort(() => Math.random() - 0.5);
 
-    const trayStartY = puzzleSize + 40; 
-    
     // We map them in a single long horizontal row
     const configuredPieces = arr.map((id, index) => {
       return {
@@ -42,7 +43,7 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
     });
 
     setPieces(configuredPieces);
-  }, [gridSize, puzzleSize, pieceSize]);
+  }, [gridSize, puzzleSize, pieceSize, trayStartY]);
 
   const scrollHandler = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
@@ -53,10 +54,10 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
   return (
     <View style={{ flex: 1, width: '100%', position: 'relative' }}>
       
-      {/* Ghost Target Grid Background */}
+      {/* Vibrant Ghost Target Grid Background */}
       <View 
-        style={{ width: puzzleSize, height: puzzleSize, left: 20, top: 20, position: 'absolute' }} 
-        className="bg-gray-800/40 rounded-sm"
+        style={{ width: puzzleSize, height: puzzleSize, left: 20, top: boardStartY, position: 'absolute' }} 
+        className="bg-slate-900/60 rounded-xl border-2 border-dashed border-cyan-500/40"
       >
         {Array.from({ length: gridSize * gridSize }).map((_, i) => {
           const row = Math.floor(i / gridSize);
@@ -71,7 +72,7 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
                 top: row * pieceSize,
                 left: col * pieceSize,
                 borderWidth: 0.5,
-                borderColor: 'rgba(255,255,255,0.05)'
+                borderColor: 'rgba(34,211,238,0.1)' // faint cyan grid lines
               }}
             />
           );
@@ -79,23 +80,30 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
       </View>
 
       {/* 
-        This is an invisible ScrollView. It sits natively exactly where the Tray pieces rest!
-        Because it is zIndex 1, and pieces are zIndex 10:
-        User touches the piece -> Grabs and drags.
-        User touches empty space between pieces -> Hits ScrollView and scrolls!
+        This is the visual and functional tray.
+        Styled vibrantly like a glowing futuristic shelf!
       */}
       <Animated.ScrollView
         horizontal
         onScroll={scrollHandler}
         scrollEventThrottle={16}
-        showsHorizontalScrollIndicator={false}
+        showsHorizontalScrollIndicator={true}
+        indicatorStyle="white"
         style={{ 
           position: 'absolute', 
-          top: puzzleSize + 20, 
+          top: trayStartY - 20, 
           left: 0, 
           right: 0, 
           height: pieceSize * 1.5 + 40, 
-          zIndex: 1 
+          zIndex: 1,
+          backgroundColor: '#1e293b', // slate-800
+          borderTopWidth: 2,
+          borderBottomWidth: 2,
+          borderColor: '#22d3ee', // edge cyan
+          shadowColor: '#22d3ee',
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.4,
+          elevation: 10,
         }}
         contentContainerStyle={{ width: pieces.length * (pieceSize * 1.3) + 40 }}
       />
@@ -105,7 +113,7 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
         const correctRow = Math.floor(piece.id / gridSize);
         const correctCol = piece.id % gridSize;
         const correctX = 20 + correctCol * pieceSize;
-        const correctY = 20 + correctRow * pieceSize;
+        const correctY = boardStartY + correctRow * pieceSize;
 
         return (
           <PuzzlePiece

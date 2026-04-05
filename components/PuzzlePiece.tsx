@@ -31,6 +31,7 @@ export default React.memo(function PuzzlePiece({
   const translateY = useSharedValue(initialY);
   const isDragging = useSharedValue(false);
   const isLocked = useSharedValue(false);
+  const isOnBoard = useSharedValue(false);
 
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
@@ -66,7 +67,18 @@ export default React.memo(function PuzzlePiece({
         translateX.value = withSpring(correctX, { stiffness: 300, damping: 20 });
         translateY.value = withSpring(correctY, { stiffness: 300, damping: 20 });
         isLocked.value = true;
+        isOnBoard.value = true;
         runOnJS(snapHaptic)();
+      } else {
+        // If dropped inside the game board area (Y is above the tray start)
+        if (translateY.value < puzzleSize) {
+          isOnBoard.value = true;
+        } else {
+          // If dropped in the tray area, return to its managed spot
+          isOnBoard.value = false;
+          translateX.value = withSpring(initialX - scrollX.value);
+          translateY.value = withSpring(initialY);
+        }
       }
     });
 
@@ -74,7 +86,7 @@ export default React.memo(function PuzzlePiece({
     let currentX = translateX.value;
     let currentY = translateY.value;
 
-    if (!isDragging.value && !isLocked.value) {
+    if (!isDragging.value && !isLocked.value && !isOnBoard.value) {
       // If it's resting in the tray, follow the simulated scroll offset smoothly
       currentX = initialX - scrollX.value;
       currentY = initialY;
