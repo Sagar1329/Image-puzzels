@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Dimensions } from 'react-native';
+import Animated, { useSharedValue, useAnimatedScrollHandler } from 'react-native-reanimated';
 import PuzzlePiece from './PuzzlePiece';
+import { generatePieceShapes } from './jigsawShape';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -13,32 +15,39 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
   const puzzleSize = screenWidth - 40; // 20 padding on left and right
   const pieceSize = puzzleSize / gridSize;
   
-  const [pieces, setPieces] = useState<{ id: number, trayX: number, trayY: number }[]>([]);
+  const scrollX = useSharedValue(0);
+  
+  const [pieces, setPieces] = useState<{ 
+    id: number; 
+    trayX: number; 
+    trayY: number;
+    shape: { top: number; right: number; bottom: number; left: number };
+  }[]>([]);
 
   useEffect(() => {
-    // Generate an array like [0, 1, 2, ..., N]
+    const shapes = generatePieceShapes(gridSize);
     const arr = Array.from({ length: gridSize * gridSize }, (_, i) => i);
-    
-    // Shuffle the array
     arr.sort(() => Math.random() - 0.5);
 
-    // Calculate initial tray positions for each shuffled piece
-    const trayStartY = puzzleSize + 60; // 60px padding below the puzzle board
-    const piecesPerRow = Math.floor((screenWidth - 40) / pieceSize); 
+    const trayStartY = puzzleSize + 40; 
     
+    // We map them in a single long horizontal row
     const configuredPieces = arr.map((id, index) => {
       return {
         id,
-        // The default resting place of the piece:
-        trayX: 20 + (index % piecesPerRow) * pieceSize,
-        trayY: trayStartY + Math.floor(index / piecesPerRow) * pieceSize
+        trayX: 20 + index * (pieceSize * 1.3),
+        trayY: trayStartY,
+        shape: shapes[id],
       };
     });
 
     setPieces(configuredPieces);
   }, [gridSize, puzzleSize, pieceSize]);
 
-  // If pieces haven't populated yet, return an empty view
+  const scrollHandler = useAnimatedScrollHandler((event) => {
+    scrollX.value = event.contentOffset.x;
+  });
+
   if (pieces.length === 0) return <View className="flex-1 w-full" />;
 
   return (
@@ -62,14 +71,36 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
                 top: row * pieceSize,
                 left: col * pieceSize,
                 borderWidth: 0.5,
-                borderColor: 'rgba(255,255,255,0.1)'
+                borderColor: 'rgba(255,255,255,0.05)'
               }}
             />
           );
         })}
       </View>
 
-      {/* Render The Draggable Pieces */}
+      {/* 
+        This is an invisible ScrollView. It sits natively exactly where the Tray pieces rest!
+        Because it is zIndex 1, and pieces are zIndex 10:
+        User touches the piece -> Grabs and drags.
+        User touches empty space between pieces -> Hits ScrollView and scrolls!
+      */}
+      <Animated.ScrollView
+        horizontal
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        showsHorizontalScrollIndicator={false}
+        style={{ 
+          position: 'absolute', 
+          top: puzzleSize + 20, 
+          left: 0, 
+          right: 0, 
+          height: pieceSize * 1.5 + 40, 
+          zIndex: 1 
+        }}
+        contentContainerStyle={{ width: pieces.length * (pieceSize * 1.3) + 40 }}
+      />
+
+      {/* Render The Draggable Jigsaw Pieces */}
       {pieces.map((piece) => {
         const correctRow = Math.floor(piece.id / gridSize);
         const correctCol = piece.id % gridSize;
@@ -88,6 +119,8 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
             initialY={piece.trayY}
             correctX={correctX}
             correctY={correctY}
+            shape={piece.shape}
+            scrollX={scrollX}
           />
         );
       })}
