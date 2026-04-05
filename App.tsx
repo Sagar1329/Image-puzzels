@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { View, Text, Pressable } from 'react-native';
 import ImagePickerComponent from './components/ImagePicker';
+import PuzzleEngine from './components/PuzzleEngine';
 import './global.css';
 
 export default function App() {
@@ -42,12 +43,10 @@ export default function App() {
           </View>
         ) : (
           <View className="flex-1 items-center justify-center w-full">
-            {/* The Engine will be built here in the next step */}
-            <Text className="text-white text-2xl font-bold mb-4">Game Board</Text>
-            <Text className="text-gray-400">Grid: {gridSize}x{gridSize}</Text>
+            <PuzzleEngine imageUri={imageUri!} gridSize={gridSize} />
             
-            <Pressable onPress={() => setIsPlaying(false)} className="mt-12 bg-red-500 px-8 py-3 rounded-xl">
-              <Text className="text-white font-bold">Reselect Image</Text>
+            <Pressable onPress={() => setIsPlaying(false)} className="absolute bottom-10 bg-red-500 px-8 py-3 rounded-xl z-50 shadow-lg">
+              <Text className="text-white font-bold font-lg tracking-wider">Restart</Text>
             </Pressable>
           </View>
         )}
