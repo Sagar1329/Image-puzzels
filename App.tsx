@@ -45,12 +45,12 @@ export default function App() {
              <ImagePickerComponent imageUri={imageUri} setImageUri={setImageUri} />
              
              <Text className="text-cyan-300 mt-12 mb-4 font-bold text-lg uppercase tracking-widest">Select Grid Size</Text>
-             <View className="flex-row items-center justify-center mb-10 gap-4">
-               {[3, 4, 5, 6].map(size => (
+             <View className="flex-row flex-wrap items-center justify-center mb-10 gap-4 px-4">
+               {[3, 4, 5, 6, 7, 8, 9, 10].map(size => (
                  <Pressable
                    key={size}
                    onPress={() => setGridSize(size)}
-                   className={`w-14 h-14 rounded-full items-center justify-center border-2 transition-all ${
+                   className={`w-14 h-14 rounded-full items-center justify-center border-2 ${
                      gridSize === size 
                        ? 'border-cyan-400 bg-cyan-400/20' 
                        : 'border-slate-700 bg-slate-800'

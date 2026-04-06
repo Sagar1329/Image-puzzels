@@ -91,15 +91,15 @@ export default function PuzzleEngine({ imageUri, gridSize }: EngineProps) {
         indicatorStyle="white"
         style={{ 
           position: 'absolute', 
-          top: trayStartY - 20, 
+          top: trayStartY - 10,  // Pull up the border closer to the pieces
           left: 0, 
           right: 0, 
-          height: pieceSize * 1.5 + 40, 
+          height: pieceSize * 1.5 + 20, // Reduced from pieceSize * 1.5 + 40
           zIndex: 1,
-          backgroundColor: '#1e293b', // slate-800
+          backgroundColor: '#1e293b', 
           borderTopWidth: 2,
           borderBottomWidth: 2,
-          borderColor: '#22d3ee', // edge cyan
+          borderColor: '#22d3ee', 
           shadowColor: '#22d3ee',
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: 0.4,
